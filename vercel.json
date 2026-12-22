@@ -1,0 +1,49 @@
+{
+  "version": 2,
+  "rewrites": [
+    {
+      "source": "/api/login",
+      "destination": "/api/login"
+    },
+    {
+      "source": "/api/stats",
+      "destination": "/api/stats"
+    },
+    {
+      "source": "/api/search",
+      "destination": "/api/search"
+    },
+    {
+      "source": "/api/history",
+      "destination": "/api/history"
+    },
+    {
+      "source": "/api/history/:id",
+      "destination": "/api/history/[id]"
+    },
+    {
+      "source": "/api/favorites",
+      "destination": "/api/favorites"
+    },
+    {
+      "source": "/api/favorites/:id",
+      "destination": "/api/favorites/[id]"
+    },
+    {
+      "source": "/api/connectors/health",
+      "destination": "/api/connectors/health"
+    },
+    {
+      "source": "/api/linkedin/search",
+      "destination": "/api/linkedin/search"
+    },
+    {
+      "source": "/api/linkedin/profiles",
+      "destination": "/api/linkedin/profiles"
+    },
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/index.html"
+    }
+  ]
+}
