@@ -174,12 +174,16 @@ export default function App() {
 
     const runAutoLogin = async () => {
       setAutoLoginPending(true);
+      const isDemoUrl = !urlKey && demoFlag?.toLowerCase() === "true";
+      if (!urlKey && !isDemoUrl) {
+        setAutoLoginPending(false);
+        return;
+      }
+
       try {
-        const body = urlKey ? { accessCode: urlKey.trim() } : { mode: "demo" };
-        if (!urlKey && demoFlag?.toLowerCase() !== "true") {
-          setAutoLoginPending(false);
-          return;
-        }
+        const body = urlKey
+          ? { accessCode: urlKey.trim() }
+          : { isDemo: true, mode: "demo" };
         const res = await fetch("/api/login", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -198,11 +202,17 @@ export default function App() {
               : "Recruiter demo session activated.",
             "success"
           );
+        } else if (isDemoUrl) {
+          enterClientDemoWorkspace("Recruiter demo session activated.");
         } else {
           addToast(data.message || "Invite link could not be verified.", "error");
         }
       } catch {
-        addToast("Unable to verify recruiter access link.", "error");
+        if (isDemoUrl) {
+          enterClientDemoWorkspace("Recruiter demo session activated.");
+        } else {
+          addToast("Unable to verify recruiter access link.", "error");
+        }
       } finally {
         setAutoLoginPending(false);
       }
@@ -271,27 +281,51 @@ export default function App() {
     }
   };
 
+  const enterClientDemoWorkspace = (message = "Entered Recruiter Demo workspace.") => {
+    const fallbackUser = {
+      id: "u_demo",
+      email: "demo@talentai.workspace",
+      name: "Recruiter Guest",
+      role: "recruiter",
+      isDemo: true
+    };
+    setUser(fallbackUser);
+    setSessionToken("demo-session-token");
+    setDemoQuota((prev) =>
+      prev || {
+        used: 0,
+        limit: 8,
+        remaining: 8,
+        resetDate: new Date().toISOString().slice(0, 10),
+        isLimited: true
+      }
+    );
+    localStorage.setItem("talentai_user", JSON.stringify(fallbackUser));
+    addToast(message, "success");
+    setActiveTab("search");
+  };
+
   const handleDemoLogin = async () => {
     setDemoLoading(true);
     try {
       const res = await fetch("/api/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mode: "demo" })
+        body: JSON.stringify({ isDemo: true, mode: "demo" })
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.success && data.user) {
         setUser(data.user);
-        setSessionToken(data.token || data.sessionToken || null);
+        setSessionToken(data.token || data.sessionToken || "demo-session-token");
         if (data.quota) setDemoQuota(data.quota);
         localStorage.setItem("talentai_user", JSON.stringify(data.user));
         addToast("Entered Recruiter Demo workspace.", "success");
         setActiveTab("search");
       } else {
-        addToast(data.message || "Demo sign-in is currently unavailable.", "error");
+        enterClientDemoWorkspace();
       }
     } catch {
-      addToast("Unable to reach the authentication server.", "error");
+      enterClientDemoWorkspace();
     } finally {
       setDemoLoading(false);
     }
