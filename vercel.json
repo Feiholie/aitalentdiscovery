@@ -6,47 +6,7 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/api/login",
-      "destination": "/api/login"
-    },
-    {
-      "source": "/api/quota",
-      "destination": "/api/quota"
-    },
-    {
-      "source": "/api/history",
-      "destination": "/api/history"
-    },
-    {
-      "source": "/api/history/:id",
-      "destination": "/api/history/[id]"
-    },
-    {
-      "source": "/api/favorites",
-      "destination": "/api/favorites"
-    },
-    {
-      "source": "/api/favorites/:id",
-      "destination": "/api/favorites/[id]"
-    },
-    {
-      "source": "/api/linkedin/search",
-      "destination": "/api/linkedin/search"
-    },
-    {
-      "source": "/api/linkedin/analyze",
-      "destination": "/api/linkedin/analyze"
-    },
-    {
-      "source": "/api/linkedin/background-check",
-      "destination": "/api/linkedin/background-check"
-    },
-    {
-      "source": "/api/cv-bulk-analyze",
-      "destination": "/api/cv-bulk-analyze"
-    },
-    {
-      "source": "/((?!api/).*)",
+      "source": "/((?!api(?:/|$)).*)",
       "destination": "/index.html"
     }
   ]

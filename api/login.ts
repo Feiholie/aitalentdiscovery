@@ -15,28 +15,65 @@ function safeCompareStrings(a: string, b: string): boolean {
   return crypto.timingSafeEqual(bufA, bufB);
 }
 
+function parseRequestBody(rawBody: any): Record<string, any> {
+  if (!rawBody) return {};
+  if (typeof rawBody === "object" && !Buffer.isBuffer(rawBody)) return rawBody;
+  try {
+    const text = Buffer.isBuffer(rawBody) ? rawBody.toString("utf8") : String(rawBody);
+    const parsed = JSON.parse(text);
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function defaultQuotaStatus() {
+  return {
+    used: 0,
+    limit: 8,
+    remaining: 8,
+    resetDate: new Date().toISOString().slice(0, 10),
+    isLimited: true
+  };
+}
+
+async function safeGetDemoQuota() {
+  try {
+    return await getDemoQuotaStatus("u_demo");
+  } catch (err) {
+    console.warn("[Login] Quota read fallback used:", err);
+    return defaultQuotaStatus();
+  }
+}
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  res.setHeader("Content-Type", "application/json; charset=utf-8");
+
   if (req.method === "OPTIONS") {
     return res.status(200).end();
   }
 
   if (req.method !== "POST") {
-    return res.status(405).json({ error: "Method not allowed" });
+    return res.status(405).json({ success: false, message: "Method not allowed" });
   }
 
   try {
+    const body = parseRequestBody(req.body);
     const {
       mode = "",
       email = "",
       password = "",
       accessCode = ""
-    } = req.body || {};
+    } = body;
+
+    const demoQueryParam = String(req.query?.demo ?? "").trim().toLowerCase();
+    const keyQueryParam = String(req.query?.key ?? "").trim();
 
     const expectedAccessCode =
       process.env.DEMO_ACCESS_CODE?.trim() || "RECRUITER2026";
 
-    // 1. 1-Click Recruiter Demo Mode (capped at 8 live searches/day on server)
-    if (mode === "demo") {
+    // 1. 1-Click Recruiter Demo Mode or ?demo=true auto-login (capped at 8 live searches/day)
+    if (mode === "demo" || demoQueryParam === "true") {
       const demoUser = {
         id: "u_demo",
         email: "demo@talentai.workspace",
@@ -44,17 +81,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         isDemo: true
       };
       const sessionToken = signSessionToken({ userId: demoUser.id, role: "demo" });
-      const quota = await getDemoQuotaStatus("u_demo");
+      const quota = await safeGetDemoQuota();
       return res.status(200).json({
         success: true,
-        user: demoUser,
+        token: sessionToken,
         sessionToken,
+        user: demoUser,
         quota
       });
     }
 
     // 2. Access Code Sign In (works for ?key=... URL auto-login or manual form entry)
-    const trimmedCode = String(accessCode || password || "").trim();
+    const trimmedCode = String(accessCode || keyQueryParam || password || "").trim();
     if (trimmedCode && safeCompareStrings(trimmedCode, expectedAccessCode)) {
       const cleanEmail = String(email || "").trim().toLowerCase();
       const invitedUser = {
@@ -64,11 +102,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         isDemo: true
       };
       const sessionToken = signSessionToken({ userId: invitedUser.id, role: "demo" });
-      const quota = await getDemoQuotaStatus("u_demo");
+      const quota = await safeGetDemoQuota();
       return res.status(200).json({
         success: true,
-        user: invitedUser,
+        token: sessionToken,
         sessionToken,
+        user: invitedUser,
         quota
       });
     }
@@ -90,8 +129,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         const sessionToken = signSessionToken({ userId: user.id, role: "owner" });
         return res.status(200).json({
           success: true,
-          user: { id: user.id, email: user.email, name: user.name, isDemo: false },
+          token: sessionToken,
           sessionToken,
+          user: { id: user.id, email: user.email, name: user.name, isDemo: false },
           quota: {
             used: 0,
             limit: 999,
@@ -109,6 +149,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     });
   } catch (err: any) {
     console.error("Login API failed:", err);
-    return res.status(500).json({ error: "Internal server error" });
+    return res.status(500).json({
+      success: false,
+      message: "Authentication service error. Please try again."
+    });
   }
 }

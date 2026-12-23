@@ -188,7 +188,7 @@ export default function App() {
         const data = await res.json().catch(() => ({}));
         if (res.ok && data.success && data.user) {
           setUser(data.user);
-          setSessionToken(data.sessionToken || null);
+          setSessionToken(data.token || data.sessionToken || null);
           if (data.quota) setDemoQuota(data.quota);
           localStorage.setItem("talentai_user", JSON.stringify(data.user));
           setActiveTab("search");
@@ -282,7 +282,7 @@ export default function App() {
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.success && data.user) {
         setUser(data.user);
-        setSessionToken(data.sessionToken || null);
+        setSessionToken(data.token || data.sessionToken || null);
         if (data.quota) setDemoQuota(data.quota);
         localStorage.setItem("talentai_user", JSON.stringify(data.user));
         addToast("Entered Recruiter Demo workspace.", "success");
@@ -321,7 +321,7 @@ export default function App() {
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.success) {
         setUser(data.user);
-        setSessionToken(data.sessionToken || null);
+        setSessionToken(data.token || data.sessionToken || null);
         if (data.quota) setDemoQuota(data.quota);
         localStorage.setItem("talentai_user", JSON.stringify(data.user));
         addToast(`Welcome back, ${data.user.name}.`, "success");
