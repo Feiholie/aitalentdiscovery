@@ -6,7 +6,7 @@
 import crypto from "crypto";
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { readDB } from "../src/utils/db";
-import { getDemoQuotaStatus, signSessionToken } from "./services/quota";
+import { getDemoQuotaStatus, signSessionToken } from "../lib/quota";
 
 function safeCompareStrings(a: string, b: string): boolean {
   const bufA = Buffer.from(a, "utf8");

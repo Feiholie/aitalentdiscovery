@@ -5,9 +5,9 @@
 
 import { parseSearchIntent } from "./connectors/orchestrator";
 import { getRegisteredConnectors } from "./connectors";
-import { CandidateResult } from "../../src/types";
-import { getNameSimilarity } from "../../src/utils/similarity";
-import { searchLogger, ConnectorLog } from "../../src/utils/logger";
+import { CandidateResult } from "../src/types";
+import { getNameSimilarity } from "../src/utils/similarity";
+import { searchLogger, ConnectorLog } from "../src/utils/logger";
 
 /**
  * Runs a promise with a specified timeout, returning a default value if it exceeds the duration.

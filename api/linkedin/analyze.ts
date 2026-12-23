@@ -4,7 +4,7 @@
  */
 
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { getAIClient, callGeminiWithProtections } from "../services/gemini";
+import { getAIClient, callGeminiWithProtections } from "../../lib/gemini";
 
 const MODEL_NAME = "gemini-3.5-flash-lite";
 

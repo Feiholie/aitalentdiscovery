@@ -11,17 +11,13 @@ import dotenv from "dotenv";
 // Import Vercel Serverless Functions to delegate local dev requests
 import loginHandler from "./api/login";
 import quotaHandler from "./api/quota";
-import statsHandler from "./api/stats";
-import searchHandler from "./api/search";
 import historyIndexHandler from "./api/history/index";
 import historyIdHandler from "./api/history/[id]";
 import favoritesIndexHandler from "./api/favorites/index";
 import favoritesIdHandler from "./api/favorites/[id]";
-import healthHandler from "./api/connectors/health";
 import linkedinSearchHandler from "./api/linkedin/search";
 import linkedinAnalyzeHandler from "./api/linkedin/analyze";
 import backgroundCheckHandler from "./api/linkedin/background-check";
-import linkedinProfilesHandler from "./api/linkedin/profiles";
 import cvBulkAnalyzeHandler from "./api/cv-bulk-analyze";
 
 // Load environment variables
@@ -48,8 +44,6 @@ async function startServer() {
   // API Route mappings matching Vercel routes
   app.post("/api/login", adapt(loginHandler));
   app.get("/api/quota", adapt(quotaHandler));
-  app.get("/api/stats", adapt(statsHandler));
-  app.post("/api/search", adapt(searchHandler));
   app.get("/api/history", adapt(historyIndexHandler));
   
   app.delete("/api/history/:id", (req, res, next) => {
@@ -65,14 +59,9 @@ async function startServer() {
     adapt(favoritesIdHandler)(req, res, next);
   });
 
-  app.get("/api/connectors/health", adapt(healthHandler));
-
   app.post("/api/linkedin/search", adapt(linkedinSearchHandler));
   app.post("/api/linkedin/analyze", adapt(linkedinAnalyzeHandler));
   app.post("/api/linkedin/background-check", adapt(backgroundCheckHandler));
-  app.get("/api/linkedin/profiles", adapt(linkedinProfilesHandler));
-  app.post("/api/linkedin/profiles", adapt(linkedinProfilesHandler));
-  app.delete("/api/linkedin/profiles", adapt(linkedinProfilesHandler));
   app.post("/api/cv-bulk-analyze", adapt(cvBulkAnalyzeHandler));
 
   // Vite Integration

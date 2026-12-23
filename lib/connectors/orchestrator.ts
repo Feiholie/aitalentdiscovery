@@ -4,7 +4,7 @@
  */
 
 import { GoogleGenAI, Type } from "@google/genai";
-import { CandidateResult } from "../../../src/types";
+import { CandidateResult } from "../../src/types";
 import { executeSearchOrchestration } from "../searchOrchestrator";
 
 let aiClient: GoogleGenAI | null = null;

@@ -4,10 +4,10 @@
  */
 
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { extractJobRequirements } from "./services/jobService";
-import { evaluateCandidatesBulk } from "./services/scoringService";
-import { generateRecommendations } from "./services/recommendationService";
-import { generateExecutiveSummary } from "./services/summaryService";
+import { extractJobRequirements } from "../lib/jobService";
+import { evaluateCandidatesBulk } from "../lib/scoringService";
+import { generateRecommendations } from "../lib/recommendationService";
+import { generateExecutiveSummary } from "../lib/summaryService";
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader("Access-Control-Allow-Credentials", "true");

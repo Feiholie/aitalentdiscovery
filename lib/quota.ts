@@ -4,7 +4,7 @@
  */
 
 import crypto from "crypto";
-import { readDB, writeDB } from "../../src/utils/db";
+import { readDB, writeDB } from "../src/utils/db";
 
 export const DAILY_DEMO_SEARCH_LIMIT = 8;
 

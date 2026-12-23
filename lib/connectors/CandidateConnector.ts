@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { CandidateResult } from "../../../src/types";
+import { CandidateResult } from "../../src/types";
 
 export interface CandidateConnector {
   name: string;

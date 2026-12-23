@@ -4,11 +4,11 @@
  */
 
 import { GoogleGenAI, Type } from "@google/genai";
-import { CandidateResult } from "../../../src/types";
+import { CandidateResult } from "../../src/types";
 import { CandidateConnector } from "./CandidateConnector";
 
-export class LinkedInConnector implements CandidateConnector {
-  public name = "LinkedIn";
+export class RedditConnector implements CandidateConnector {
+  public name = "Reddit";
   public enabled = true;
   private apiKey: string | undefined;
 
@@ -23,42 +23,41 @@ export class LinkedInConnector implements CandidateConnector {
   public normalize(raw: any): CandidateResult {
     const defaultIdx = Math.floor(Math.random() * 1000);
     return {
-      id: raw.id || `li_${Date.now()}_${defaultIdx}`,
-      name: raw.name || "Anonymous Candidate",
-      jobTitle: raw.jobTitle || "Professional",
-      location: raw.location || "Unknown",
+      id: raw.id || `re_${Date.now()}_${defaultIdx}`,
+      name: raw.name || "Anonymous Redditor",
+      jobTitle: raw.jobTitle || "Job Seeker",
+      location: raw.location || "Remote / Worldwide",
       summary: raw.summary || "",
       email: raw.email || undefined,
       phone: raw.phone || undefined,
       telegram: raw.telegram || undefined,
-      linkedin: raw.linkedin || raw.sourceUrl || undefined,
       skills: Array.isArray(raw.skills) ? raw.skills : raw.skills ? [raw.skills] : [],
-      sourceName: "LinkedIn",
-      sourceUrl: raw.sourceUrl || "https://linkedin.com",
+      sourceName: "Reddit",
+      sourceUrl: raw.sourceUrl || "https://reddit.com",
       postedAt: raw.postedAt || new Date().toISOString().split("T")[0],
     };
   }
 
   public async search(query: string, parsedQueries?: string[]): Promise<CandidateResult[]> {
     if (!this.apiKey) {
-      console.warn("LinkedInConnector: GEMINI_API_KEY missing.");
+      console.warn("RedditConnector: GEMINI_API_KEY missing.");
       return [];
     }
 
     try {
       const ai = new GoogleGenAI({ apiKey: this.apiKey });
       const searchTarget = parsedQueries && parsedQueries.length > 0
-        ? parsedQueries.filter(q => q.includes("linkedin")).join(" OR ")
-        : `site:linkedin.com/posts "looking for" "${query}"`;
+        ? parsedQueries.filter(q => q.includes("reddit")).join(" OR ")
+        : `site:reddit.com/r/forhire "looking for work" "${query}"`;
 
-      const systemInstruction = `You are an expert LinkedIn talent discovery system.
-Extract public candidates actively seeking employment on LinkedIn.
-ONLY extract public and real candidate profiles and post details.
+      const systemInstruction = `You are a recruitment search system specialized in Reddit.
+Extract posts of candidates looking for hire or offering services.
+ONLY extract public and real candidate postings.
 DO NOT fabricate contact information or URLs.`;
 
       const response = await ai.models.generateContent({
         model: "gemini-3.5-flash-lite",
-        contents: `Search LinkedIn for public postings or profiles looking for work matching: ${query}. Targets: ${searchTarget}`,
+        contents: `Search Reddit for candidate posts seeking work matching: ${query}. Targets: ${searchTarget}`,
         config: {
           systemInstruction,
           tools: [{ googleSearch: {} }],
@@ -89,7 +88,7 @@ DO NOT fabricate contact information or URLs.`;
       const items: any[] = JSON.parse(response.text || "[]");
       return items.map(item => this.normalize(item));
     } catch (err) {
-      console.error("LinkedInConnector error:", err);
+      console.error("RedditConnector error:", err);
       return [];
     }
   }

@@ -5,8 +5,8 @@
 
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { readDB, writeDB } from "../../src/utils/db";
-import { getAIClient, callGeminiWithProtections } from "../services/gemini";
-import { consumeDemoQuota, isOwnerRequest, QuotaStatus } from "../services/quota";
+import { getAIClient, callGeminiWithProtections } from "../../lib/gemini";
+import { consumeDemoQuota, isOwnerRequest, QuotaStatus } from "../../lib/quota";
 
 interface GroundedSource {
   url: string;

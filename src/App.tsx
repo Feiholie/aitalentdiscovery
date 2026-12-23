@@ -248,15 +248,23 @@ export default function App() {
   const fetchDashboardData = async () => {
     if (!user) return;
     try {
-      const [statsRes, historyRes, favsRes] = await Promise.all([
-        fetch(`/api/stats?userId=${user.id}`),
+      const [historyRes, favsRes] = await Promise.all([
         fetch(`/api/history?userId=${user.id}`),
         fetch(`/api/favorites?userId=${user.id}`)
       ]);
 
-      if (statsRes.ok) setStats(await statsRes.json());
-      if (historyRes.ok) setHistoryList(await historyRes.json());
-      if (favsRes.ok) setFavoritesList(await favsRes.json());
+      const historyData = historyRes.ok ? await historyRes.json() : [];
+      const favsData = favsRes.ok ? await favsRes.json() : [];
+
+      if (historyRes.ok) setHistoryList(historyData);
+      if (favsRes.ok) setFavoritesList(favsData);
+
+      setStats({
+        totalSearches: Array.isArray(historyData) ? historyData.length : 0,
+        totalFavorites: Array.isArray(favsData) ? favsData.length : 0,
+        recentSearchesCount: Math.min(5, Array.isArray(historyData) ? historyData.length : 0),
+        supportedConnectors: ["LinkedIn", "Reddit", "Twitter/X"]
+      });
     } catch (err) {
       console.error("Error fetching data:", err);
       addToast("Unable to refresh dashboard metrics.", "error");
